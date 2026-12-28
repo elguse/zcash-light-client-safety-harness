@@ -1,0 +1,42 @@
+# Experiment Matrix
+
+Target: **8 scenarios × 3 clients × 3 repetitions = 72 runs**, plus negative
+controls and targeted Vizor server-switch/failover rows.
+
+Clients: Zodl Android, Zingo Mobile, Zkool. Cake documented as Zkool-based
+(not double-counted). Vizor mapped in Milestone 1; targeted failover rows if
+testnet/controlled-endpoint reachable, else documented blocker.
+
+## Scenarios
+
+| # | Scenario | Primary observers |
+|---|----------|-------------------|
+| S1 | Fresh sync from birthday height | server, network |
+| S2 | Incremental sync after receiving shielded payment | server, network |
+| S3 | Send shielded payment (small balance) | server, network, chain-only |
+| S4 | Send shielded payment (single note > 0.4 ZEC) | chain-only, server |
+| S5 | Server switch mid-history (union-of-logs) | server (union), network |
+| S6 | Tor/private mode vs direct, per request class | network, server |
+| S7 | Viewing-key share: UIVK vs UFVK, incl. future payment | key holder |
+| S8 | Memo + address-reuse linkability / scam pattern | counterparty, chain-only |
+
+## Per-run recorded fields
+
+See `schema/run-record.schema.json`. Highlights: pinned client/SDK/OS/server/
+transport; request classes separated (range sync, subtree roots,
+GetTransaction by txid, transparent queries, broadcast, mempool stream) with
+timing relative to payment block; action count/fee/size per send; mempool
+stream duration/reconnects; hash commitment of the raw log.
+
+## Negative controls
+
+- Idle wallet, no payment: baseline request pattern.
+- Sync with no new notes in range.
+- Viewing key for an empty account.
+- Direct transport repeat of a Tor scenario (and vice versa).
+
+## Acceptance of a run
+
+A run counts only if its record validates against the schema, its raw-log
+hash commitment was made at run time, and deviations from protocol are noted
+in the record itself.
