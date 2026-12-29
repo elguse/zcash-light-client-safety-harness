@@ -28,6 +28,27 @@ GetTransaction by txid, transparent queries, broadcast, mempool stream) with
 timing relative to payment block; action count/fee/size per send; mempool
 stream duration/reconnects; hash commitment of the raw log.
 
+Android runs pin SDK version, client version/build, server endpoint, and
+transport without exception: prior Android SDK work (Zkignal) was
+source-reading only, so these runs are first measurements and must be
+reproducible against exact versions.
+
+## Cited prior work vs harness results
+
+Comparison tables keep two separate columns:
+
+- **Cited prior work** — external figures with provenance labels (source,
+  library version, environment). Example: Zkignal's tx-shape action counts
+  (<https://github.com/Zkignal/zignal/tree/main/tools/tx-shape>, cited by
+  link only; AGPL-3.0 code is not copied into this MIT repository) come from
+  librustzcash 0.26 on a test chain, not mainnet, and change-splitting may
+  differ between versions.
+- **Harness measurements** — only executed runs from this matrix, each with
+  pinned versions and a hash-committed raw log.
+
+Cited figures set expectations to check; they are never counted as runs,
+merged into harness results, or presented as mainnet measurements.
+
 ## Negative controls
 
 - Idle wallet, no payment: baseline request pattern.
@@ -38,5 +59,6 @@ stream duration/reconnects; hash commitment of the raw log.
 ## Acceptance of a run
 
 A run counts only if its record validates against the schema, its raw-log
-hash commitment was made at run time, and deviations from protocol are noted
-in the record itself.
+hash commitment was made at run time, its SDK/client/server/transport
+versions are pinned, and deviations from protocol are noted in the record
+itself.

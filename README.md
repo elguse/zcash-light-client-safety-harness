@@ -27,14 +27,38 @@ prioritized in the Milestone 1 mapping (open source/configurable, reference
 implementation, server failover/switching) with targeted server-switch/failover
 comparison rows if testnet/controlled-endpoint reachable.
 
+## Prior work and citation policy
+
+Zkignal's public tx-shape test is cited **by link only**:
+<https://github.com/Zkignal/zignal/tree/main/tools/tx-shape>. Their code is
+AGPL-3.0 and this repository's code is MIT, so no Zkignal code is copied into
+this repository; their numbers and method may be referenced with attribution.
+
+Provenance labels are mandatory wherever prior work is cited (see
+`docs/PROTOCOL.md` and `docs/EVIDENCE.md`): Zkignal's action counts come from
+**librustzcash 0.26 on a test chain, not mainnet**, and change-splitting
+behaviour may differ between versions. Cited figures live in a separate
+"cited prior work" column and are never merged with this harness's own
+measurements.
+
+For the Android SDK, Zkignal's work was source-reading only, so this harness
+would be the **first to measure** that behaviour. Every Android run therefore
+pins the SDK, client, server, and transport versions it measured.
+
+**Open step:** Zkignal offered to review the Milestone 1 protocol draft
+before Milestone 1 is locked (forum, 29 Dec 2026). That review invitation is
+recorded here and in `docs/MILESTONE-ACCEPTANCE.md`; the protocol is not
+locked until that review window has been offered.
+
 ## Repository map
 
 - `docs/PROTOCOL.md` — Milestone 1 experiment protocol, incorporating all
-  community feedback received through 28 Dec 2026.
+  community feedback received through 29 Dec 2026.
 - `docs/THREAT-MODEL.md` — five observer models and explicit non-goals.
 - `docs/EXPERIMENT-MATRIX.md` — 8 scenarios × 3 clients × 3 repetitions = 72
   runs, negative controls, targeted Vizor failover rows.
-- `docs/EVIDENCE.md` — evidence, redaction, and hash-commit format.
+- `docs/EVIDENCE.md` — evidence, redaction, hash-commit, and citation
+  provenance format.
 - `docs/MILESTONE-ACCEPTANCE.md` — acceptance checklist per milestone.
 - `schema/run-record.schema.json` — machine-readable run-record schema.
 - `tools/validate_run_records.py` — local validator for run-record JSON/CSV.
@@ -50,7 +74,9 @@ python3 tools/validate_run_records.py examples/synthetic-run-records.csv
 ## Licenses
 
 Code: MIT (see `LICENSE`). Reports/summaries: CC BY 4.0. A Bahasa Indonesia
-safety summary is a Milestone 3 deliverable.
+safety summary is a Milestone 3 deliverable. Third-party work cited by link
+(e.g. Zkignal's AGPL-3.0 tx-shape test) remains under its own license and is
+not relicensed or copied here.
 
 ## Honest limitations
 
