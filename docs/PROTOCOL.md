@@ -113,8 +113,7 @@ the 72.
 Evidence format:
 - **Transport is recorded per request class**, not per run, so a wallet
   that sends over Tor but syncs directly is never summarised as "mixed".
-  The run-level `transport` field is a summary only; the per-class value
-  is authoritative.
+  There is no run-level `transport` field; the validator rejects one.
 - **Vantage per row**: every request-class row states which observer it
   supports (`server_log`, `packet_capture`, `chain`, `client_log`). A
   server log cannot show what a network observer sees, and vice versa.

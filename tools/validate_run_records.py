@@ -26,7 +26,6 @@ REQUIRED = ["run_id", "synthetic", "scenario", "client", "client_version",
             "request_classes", "raw_log_sha256", "redacted_log_sha256",
             "hash_commit_ref"]
 SCENARIOS = {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "CONTROL"}
-TRANSPORTS = {"direct", "tor", "ohttp", "pir", "mixed", "unknown"}
 CLASS_TRANSPORTS = {"direct", "tor", "ohttp", "pir", "unknown"}
 VANTAGES = {"server_log", "packet_capture", "chain", "client_log"}
 CLASSES = {"range_sync", "subtree_roots", "get_transaction",
@@ -51,8 +50,9 @@ def check(rec, where, errors):
             errors.append(f"{where}: missing required field {field}")
     if rec.get("scenario") not in SCENARIOS:
         errors.append(f"{where}: bad scenario {rec.get('scenario')!r}")
-    if "transport" in rec and rec["transport"] not in TRANSPORTS:
-        errors.append(f"{where}: bad transport {rec.get('transport')!r}")
+    if rec.get("transport") not in (None, ""):
+        errors.append(f"{where}: run-level transport removed; record "
+                      f"transport per request class")
     sdk = str(rec.get("sdk_version", ""))
     if sdk.lower() == "unknown":
         errors.append(f"{where}: sdk_version 'unknown' rejected; pin it")
@@ -129,7 +129,7 @@ def main(path):
         if path.endswith(".csv"):
             records = list(csv.DictReader(fh))
             for i, rec in enumerate(records):
-                raw = str(rec.get("synthetic", "")).strip().lower()
+                raw = rec.get("synthetic", "")
                 if raw not in ("true", "false"):
                     errors.append(f"record[{i}] {rec.get('run_id', '?')}: "
                                   f"synthetic must be exactly true/false, "

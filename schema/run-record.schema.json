@@ -253,18 +253,6 @@
     },
     "synthetic": {
       "type": "boolean"
-    },
-    "transport": {
-      "description": "Run-level summary only; the per-request-class transport is authoritative.",
-      "enum": [
-        "direct",
-        "tor",
-        "ohttp",
-        "pir",
-        "mixed",
-        "unknown"
-      ],
-      "type": "string"
     }
   },
   "required": [
