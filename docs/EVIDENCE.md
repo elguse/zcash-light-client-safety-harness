@@ -2,15 +2,21 @@
 
 ## Hash commitment
 
-At run time, before analysis, the raw log file is hashed:
+At run time, before analysis, both the raw log and the redacted log are
+hashed:
 
 ```
-sha256(raw_log_bytes) -> recorded as raw_log_sha256 in the run record
+sha256(raw_log_bytes)      -> raw_log_sha256
+sha256(redacted_log_bytes) -> redacted_log_sha256
 ```
 
-The commitment is published with the run record. Raw logs themselves are
-published redacted (below); anyone can verify the redacted log's provenance
-chain via the commitment plus the redaction manifest.
+Both hashes are posted somewhere with a public date (a commit is enough)
+before analysis, and that reference is recorded as `hash_commit_ref`.
+Publishing only the raw hash would not be checkable: readers only ever
+see the redacted log, and a redaction manifest alone does not prove
+nothing else changed (Zkignal, forum post #14). The redacted hash lets
+anyone verify the published log byte-for-byte; the raw hash, committed
+before analysis, binds the redaction to the original capture.
 
 ## Redaction rules
 

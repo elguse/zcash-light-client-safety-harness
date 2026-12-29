@@ -1,1 +1,287 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","properties":{"client":{"type":"string"},"client_version":{"type":"string"},"deviations":{"type":"string"},"notes":{"type":"string"},"os":{"type":"string"},"raw_log_sha256":{"pattern":"^[0-9a-f]{64}$","type":"string"},"request_classes":{"items":{"properties":{"class":{"enum":["range_sync","subtree_roots","get_transaction","transparent_query","broadcast","mempool_stream","other"],"type":"string"},"count":{"minimum":0,"type":"integer"},"duration_s":{"type":["number","null"]},"reconnects":{"minimum":0,"type":["integer","null"]},"timing_vs_payment_block_s":{"type":["number","null"]}},"required":["class","count"],"type":"object"},"type":"array"},"run_id":{"pattern":"^[A-Za-z0-9._-]+$","type":"string"},"scenario":{"enum":["S1","S2","S3","S4","S5","S6","S7","S8","CONTROL"],"type":"string"},"sdk_version":{"type":"string"},"send":{"properties":{"action_count":{"minimum":0,"type":["integer","null"]},"balance_case":{"enum":["small","single_note_gt_0_4_zec","other",null],"type":["string","null"]},"fee_zat":{"minimum":0,"type":["integer","null"]},"size_bytes":{"minimum":0,"type":["integer","null"]}},"type":["object","null"]},"server":{"type":"string"},"started_at":{"format":"date-time","type":"string"},"synthetic":{"type":"boolean"},"transport":{"enum":["direct","tor","ohttp","pir","mixed","unknown"],"type":"string"}},"required":["run_id","synthetic","scenario","client","client_version","sdk_version","os","server","transport","started_at","request_classes","raw_log_sha256"],"title":"Zcash light-client safety harness run record","type":"object"}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "client": {
+      "type": "string"
+    },
+    "client_version": {
+      "type": "string"
+    },
+    "deviations": {
+      "type": "string"
+    },
+    "hash_commit_ref": {
+      "description": "Public, dated reference (e.g. commit) where both hashes were posted before analysis.",
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "os": {
+      "type": "string"
+    },
+    "raw_log_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "redacted_log_sha256": {
+      "description": "Hash of the published redacted log; a raw-log hash alone cannot be checked against a redacted log.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "request_classes": {
+      "items": {
+        "properties": {
+          "class": {
+            "enum": [
+              "range_sync",
+              "subtree_roots",
+              "get_transaction",
+              "transparent_query",
+              "broadcast",
+              "mempool_stream",
+              "get_lightd_info",
+              "latest_block",
+              "tree_state",
+              "other"
+            ],
+            "type": "string"
+          },
+          "count": {
+            "description": "Null when not measured; 0 only when observed to be zero (measured=true).",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "duration_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "measured": {
+            "type": "boolean"
+          },
+          "reconnects": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "timing_vs_payment_block_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "transport": {
+            "description": "Transport for this request class, not the whole run.",
+            "enum": [
+              "direct",
+              "tor",
+              "ohttp",
+              "pir",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "vantage": {
+            "description": "Which observer this row's numbers actually support.",
+            "enum": [
+              "server_log",
+              "packet_capture",
+              "chain",
+              "client_log"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "class",
+          "count",
+          "measured",
+          "transport",
+          "vantage"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "run_id": {
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "type": "string"
+    },
+    "scenario": {
+      "enum": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "CONTROL"
+      ],
+      "type": "string"
+    },
+    "sdk_version": {
+      "not": {
+        "pattern": "(?i)^unknown$"
+      },
+      "type": "string"
+    },
+    "send": {
+      "properties": {
+        "action_count": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "balance_case": {
+          "enum": [
+            "small",
+            "single_note_gt_0_4_zec",
+            "other",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee_zat": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "memo_present": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pre_send_notes": {
+          "properties": {
+            "fresh_single_note": {
+              "description": "S4: each repetition starts from a fresh single note; a repeat send from the same wallet does not reproduce the effect.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "largest_note_zat": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "note_count": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "notes_ge_0_1_zec": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "recipient_count": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "server": {
+      "type": "string"
+    },
+    "server_log_match": {
+      "description": "S6: how the server log was matched to the wallet (controlled server: by txid; otherwise timing inference, labelled as such).",
+      "properties": {
+        "method": {
+          "enum": [
+            "txid",
+            "timing_inference",
+            "none"
+          ],
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "started_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "transport": {
+      "description": "Run-level summary only; the per-request-class transport is authoritative.",
+      "enum": [
+        "direct",
+        "tor",
+        "ohttp",
+        "pir",
+        "mixed",
+        "unknown"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "synthetic",
+    "scenario",
+    "client",
+    "client_version",
+    "sdk_version",
+    "os",
+    "server",
+    "started_at",
+    "request_classes",
+    "raw_log_sha256",
+    "redacted_log_sha256",
+    "hash_commit_ref"
+  ],
+  "title": "Zcash light-client safety harness run record",
+  "type": "object"
+}

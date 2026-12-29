@@ -23,10 +23,16 @@ testnet/controlled-endpoint reachable, else documented blocker.
 ## Per-run recorded fields
 
 See `schema/run-record.schema.json`. Highlights: pinned client/SDK/OS/server/
-transport; request classes separated (range sync, subtree roots,
-GetTransaction by txid, transparent queries, broadcast, mempool stream) with
-timing relative to payment block; action count/fee/size per send; mempool
-stream duration/reconnects; hash commitment of the raw log.
+transport **per request class** (a Tor send with direct sync is never
+summarised as "mixed"); request classes separated (range sync, subtree
+roots, GetTransaction by txid, transparent queries, broadcast, mempool
+stream, GetLightdInfo, latest block, tree state) with timing relative to
+payment block and a `vantage` stating which observer each row supports
+(observed zero `count: 0, measured: true` is distinct from not measured
+`count: null, measured: false`); action count/fee/size per send plus the
+pre-send note inventory; mempool stream duration/reconnects; hash
+commitments of both the raw and redacted logs, posted with a public date
+before analysis.
 
 Android runs pin SDK version, client version/build, server endpoint, and
 transport without exception: prior Android SDK work (Zkignal) was
@@ -62,3 +68,15 @@ A run counts only if its record validates against the schema, its raw-log
 hash commitment was made at run time, its SDK/client/server/transport
 versions are pinned, and deviations from protocol are noted in the record
 itself.
+
+## Scenario controls (Zkignal draft review, forum post #14)
+
+- **S4**: each repetition starts from a fresh single note; the pre-send
+  note inventory (count, notes >= 0.1 ZEC, largest note) is recorded,
+  because the first send splits the balance and a repeat from the same
+  wallet would not reproduce the action-count effect.
+- **S3/S4**: memo presence and recipient count are held constant and
+  recorded per run (each extra output adds an action).
+- **S6**: `server_log_match.method` records whether the server log was
+  matched to the wallet by txid (controlled server) or by timing
+  inference (labelled a guess in the report).

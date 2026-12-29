@@ -1,1 +1,135 @@
-[{"client":"Zodl Android","client_version":"SYNTHETIC","notes":"SYNTHETIC example only. No measurement claimed.","os":"SYNTHETIC","raw_log_sha256":"0000000000000000000000000000000000000000000000000000000000000000","request_classes":[{"class":"range_sync","count":3,"timing_vs_payment_block_s":-120},{"class":"broadcast","count":1,"timing_vs_payment_block_s":0},{"class":"get_transaction","count":1,"timing_vs_payment_block_s":45},{"class":"mempool_stream","count":1,"duration_s":600,"reconnects":0}],"run_id":"synthetic-s3-zodl-001","scenario":"S3","sdk_version":"SYNTHETIC","send":{"action_count":2,"balance_case":"small","fee_zat":10000,"size_bytes":900},"server":"testnet.example.invalid","started_at":"2026-12-28T00:00:00Z","synthetic":true,"transport":"direct"},{"client":"Zkool","client_version":"SYNTHETIC","notes":"SYNTHETIC negative-control example only.","os":"SYNTHETIC","raw_log_sha256":"1111111111111111111111111111111111111111111111111111111111111111","request_classes":[{"class":"range_sync","count":1},{"class":"subtree_roots","count":1}],"run_id":"synthetic-control-zkool-001","scenario":"CONTROL","sdk_version":"SYNTHETIC","send":null,"server":"testnet.example.invalid","started_at":"2026-12-28T01:00:00Z","synthetic":true,"transport":"tor"}]
+[
+  {
+    "client": "Zodl Android",
+    "client_version": "SYNTHETIC",
+    "hash_commit_ref": "SYNTHETIC",
+    "notes": "SYNTHETIC example only. Fee/size use realistic magnitudes for a 2-action send so a wrong record stands out. No measurement claimed.",
+    "os": "SYNTHETIC",
+    "raw_log_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "redacted_log_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "request_classes": [
+      {
+        "class": "get_lightd_info",
+        "count": 1,
+        "measured": true,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "latest_block",
+        "count": 1,
+        "measured": true,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "tree_state",
+        "count": 1,
+        "measured": true,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "range_sync",
+        "count": 3,
+        "measured": true,
+        "timing_vs_payment_block_s": -120,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "broadcast",
+        "count": 1,
+        "measured": true,
+        "timing_vs_payment_block_s": 0,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "get_transaction",
+        "count": 1,
+        "measured": true,
+        "timing_vs_payment_block_s": 45,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "mempool_stream",
+        "count": 1,
+        "duration_s": 600,
+        "measured": true,
+        "reconnects": 0,
+        "transport": "direct",
+        "vantage": "server_log"
+      },
+      {
+        "class": "transparent_query",
+        "count": 0,
+        "measured": true,
+        "transport": "direct",
+        "vantage": "server_log"
+      }
+    ],
+    "run_id": "synthetic-s3-zodl-001",
+    "scenario": "S3",
+    "sdk_version": "SYNTHETIC",
+    "send": {
+      "action_count": 2,
+      "balance_case": "small",
+      "fee_zat": 2000,
+      "memo_present": false,
+      "pre_send_notes": {
+        "fresh_single_note": true,
+        "largest_note_zat": 5000000,
+        "note_count": 1,
+        "notes_ge_0_1_zec": 0
+      },
+      "recipient_count": 1,
+      "size_bytes": 9166
+    },
+    "server": "testnet.example.invalid",
+    "started_at": "2026-12-28T00:00:00Z",
+    "synthetic": true,
+    "transport": "direct"
+  },
+  {
+    "client": "Zkool",
+    "client_version": "SYNTHETIC",
+    "hash_commit_ref": "SYNTHETIC",
+    "notes": "SYNTHETIC negative-control example only. broadcast count=null/measured=false means not measured, not observed zero.",
+    "os": "SYNTHETIC",
+    "raw_log_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "redacted_log_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "request_classes": [
+      {
+        "class": "range_sync",
+        "count": 1,
+        "measured": true,
+        "transport": "tor",
+        "vantage": "server_log"
+      },
+      {
+        "class": "subtree_roots",
+        "count": 1,
+        "measured": true,
+        "transport": "tor",
+        "vantage": "server_log"
+      },
+      {
+        "class": "broadcast",
+        "count": null,
+        "measured": false,
+        "transport": "tor",
+        "vantage": "packet_capture"
+      }
+    ],
+    "run_id": "synthetic-control-zkool-001",
+    "scenario": "CONTROL",
+    "sdk_version": "SYNTHETIC",
+    "send": null,
+    "server": "testnet.example.invalid",
+    "started_at": "2026-12-28T01:00:00Z",
+    "synthetic": true,
+    "transport": "tor"
+  }
+]

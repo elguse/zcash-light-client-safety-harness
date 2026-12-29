@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 """Validate harness run records (JSON array/object or CSV) locally.
 
-No network, no dependencies. Checks required fields, enums, and the
-hash-commit format. Synthetic records are reported as such, never as results.
+No network, no dependencies. Enforces the protocol's own rules, not just
+field presence (Zkignal review, forum post #14, 29 Dec 2026):
+- transport and vantage are recorded per request class, not per run;
+- count=0 means observed zero (measured=true); not measured is count=null;
+- S3/S4 sends must carry action count, fee, size, memo/recipient settings,
+  and the pre-send note inventory;
+- S6 records how the server log was matched to the wallet;
+- sdk_version "unknown" is rejected (versions are pinned or the run
+  does not count);
+- CSV `synthetic` must be exactly true/false -- a mistyped value is an
+  error, never silently read as a measured record;
+- both raw and redacted log hashes are committed, with a public dated
+  reference posted before analysis.
+Synthetic records are reported as such, never as results.
 """
 import csv
 import json
@@ -10,13 +22,27 @@ import re
 import sys
 
 REQUIRED = ["run_id", "synthetic", "scenario", "client", "client_version",
-            "sdk_version", "os", "server", "transport", "started_at",
-            "request_classes", "raw_log_sha256"]
+            "sdk_version", "os", "server", "started_at",
+            "request_classes", "raw_log_sha256", "redacted_log_sha256",
+            "hash_commit_ref"]
 SCENARIOS = {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "CONTROL"}
 TRANSPORTS = {"direct", "tor", "ohttp", "pir", "mixed", "unknown"}
+CLASS_TRANSPORTS = {"direct", "tor", "ohttp", "pir", "unknown"}
+VANTAGES = {"server_log", "packet_capture", "chain", "client_log"}
 CLASSES = {"range_sync", "subtree_roots", "get_transaction",
-           "transparent_query", "broadcast", "mempool_stream", "other"}
+           "transparent_query", "broadcast", "mempool_stream",
+           "get_lightd_info", "latest_block", "tree_state", "other"}
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _json_cell(value, where, field, errors):
+    if isinstance(value, str) and value.strip():
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            errors.append(f"{where}: {field} cell is not valid JSON")
+            return None
+    return value or None
 
 
 def check(rec, where, errors):
@@ -25,38 +51,95 @@ def check(rec, where, errors):
             errors.append(f"{where}: missing required field {field}")
     if rec.get("scenario") not in SCENARIOS:
         errors.append(f"{where}: bad scenario {rec.get('scenario')!r}")
-    if rec.get("transport") not in TRANSPORTS:
+    if "transport" in rec and rec["transport"] not in TRANSPORTS:
         errors.append(f"{where}: bad transport {rec.get('transport')!r}")
-    if not SHA256.match(str(rec.get("raw_log_sha256", ""))):
-        errors.append(f"{where}: raw_log_sha256 is not 64 lowercase hex")
-    rc = rec.get("request_classes")
-    if isinstance(rc, str):  # CSV: JSON-encoded cell
-        try:
-            rc = json.loads(rc)
-        except json.JSONDecodeError:
-            errors.append(f"{where}: request_classes cell is not valid JSON")
-            rc = None
+    sdk = str(rec.get("sdk_version", ""))
+    if sdk.lower() == "unknown":
+        errors.append(f"{where}: sdk_version 'unknown' rejected; pin it")
+    if rec.get("synthetic") is not True and sdk.upper() == "SYNTHETIC":
+        errors.append(f"{where}: measured record with SYNTHETIC sdk_version")
+    for field in ("raw_log_sha256", "redacted_log_sha256"):
+        if not SHA256.match(str(rec.get(field, ""))):
+            errors.append(f"{where}: {field} is not 64 lowercase hex")
+
+    rc = _json_cell(rec.get("request_classes"), where, "request_classes", errors)
     if rc is not None:
         if not isinstance(rc, list):
             errors.append(f"{where}: request_classes must be a list")
         else:
             for i, item in enumerate(rc):
+                at = f"{where}: request_classes[{i}]"
                 if item.get("class") not in CLASSES:
-                    errors.append(f"{where}: request_classes[{i}] bad class")
-                if not isinstance(item.get("count"), int) or item["count"] < 0:
-                    errors.append(f"{where}: request_classes[{i}] bad count")
+                    errors.append(f"{at} bad class {item.get('class')!r}")
+                if item.get("transport") not in CLASS_TRANSPORTS:
+                    errors.append(f"{at} transport must be per request class")
+                if item.get("vantage") not in VANTAGES:
+                    errors.append(f"{at} vantage required "
+                                  f"(server_log/packet_capture/chain/client_log)")
+                measured, count = item.get("measured"), item.get("count")
+                if measured is True:
+                    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                        errors.append(f"{at} measured=true needs integer count >= 0")
+                elif measured is False:
+                    if count is not None:
+                        errors.append(f"{at} measured=false needs count=null "
+                                      f"(not measured is not observed zero)")
+                else:
+                    errors.append(f"{at} measured must be true or false")
+
+    send = _json_cell(rec.get("send"), where, "send", errors)
+    if rec.get("scenario") in ("S3", "S4"):
+        if not isinstance(send, dict):
+            errors.append(f"{where}: {rec['scenario']} requires a send block")
+        else:
+            for field in ("action_count", "fee_zat", "size_bytes"):
+                if not isinstance(send.get(field), int) or send[field] < 0:
+                    errors.append(f"{where}: send.{field} required (integer >= 0)")
+            if not isinstance(send.get("memo_present"), bool):
+                errors.append(f"{where}: send.memo_present required "
+                              f"(held constant across S3/S4)")
+            if not isinstance(send.get("recipient_count"), int) \
+                    or send["recipient_count"] < 1:
+                errors.append(f"{where}: send.recipient_count required >= 1 "
+                              f"(held constant across S3/S4)")
+            notes = send.get("pre_send_notes")
+            if not isinstance(notes, dict):
+                errors.append(f"{where}: send.pre_send_notes required")
+            else:
+                for field in ("note_count", "notes_ge_0_1_zec"):
+                    if not isinstance(notes.get(field), int) or notes[field] < 0:
+                        errors.append(f"{where}: pre_send_notes.{field} required")
+            if rec["scenario"] == "S4" and isinstance(notes, dict) \
+                    and notes.get("fresh_single_note") is not True:
+                errors.append(f"{where}: S4 repetition must start from a "
+                              f"fresh single note (fresh_single_note=true)")
+
+    if rec.get("scenario") == "S6":
+        match = _json_cell(rec.get("server_log_match"), where,
+                           "server_log_match", errors)
+        if not isinstance(match, dict) \
+                or match.get("method") not in ("txid", "timing_inference", "none"):
+            errors.append(f"{where}: S6 requires server_log_match.method "
+                          f"(txid / timing_inference / none)")
 
 
 def main(path):
+    errors = []
     with open(path, newline="", encoding="utf-8") as fh:
         if path.endswith(".csv"):
             records = list(csv.DictReader(fh))
-            for rec in records:  # CSV booleans arrive as strings
-                rec["synthetic"] = str(rec.get("synthetic", "")).lower() == "true"
+            for i, rec in enumerate(records):
+                raw = str(rec.get("synthetic", "")).strip().lower()
+                if raw not in ("true", "false"):
+                    errors.append(f"record[{i}] {rec.get('run_id', '?')}: "
+                                  f"synthetic must be exactly true/false, "
+                                  f"got {rec.get('synthetic')!r}")
+                    rec["synthetic"] = None
+                else:
+                    rec["synthetic"] = raw == "true"
         else:
             data = json.load(fh)
             records = data if isinstance(data, list) else [data]
-    errors = []
     for i, rec in enumerate(records):
         check(rec, f"record[{i}] {rec.get('run_id', '?')}", errors)
     synthetic = sum(1 for r in records if r.get("synthetic") is True)

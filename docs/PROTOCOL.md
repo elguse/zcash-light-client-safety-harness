@@ -2,7 +2,8 @@
 
 No results are claimed in this document. It defines what will be measured and
 how, incorporating community feedback received on the forum through
-29 Dec 2026 (anggadzatma, Tom Howard / Zcash Labs, Zkignal). Budget
+29 Dec 2026 (anggadzatma, Tom Howard / Zcash Labs, Zkignal, incl. the
+draft review in forum post #14). Budget
 (US$9,000), milestones, and the 10-week timeline are unchanged.
 
 ## Clients and pinning
@@ -102,3 +103,59 @@ threat model as an explicit non-goal for this grant size.
 Own wallets only, testnet-first, no third-party data. If a significant
 weakness is found, private disclosure to the relevant team precedes any
 publication. No mainnet funds are put at risk by the protocol.
+
+### Draft-review fixes (Zkignal, forum post #14, 29 Dec 2026)
+
+Zkignal read the draft at commit `b0a4e0a` and raised eight points; all are
+folded into the schema, validator, and this protocol. None adds runs to
+the 72.
+
+Evidence format:
+- **Transport is recorded per request class**, not per run, so a wallet
+  that sends over Tor but syncs directly is never summarised as "mixed".
+  The run-level `transport` field is a summary only; the per-class value
+  is authoritative.
+- **Vantage per row**: every request-class row states which observer it
+  supports (`server_log`, `packet_capture`, `chain`, `client_log`). A
+  server log cannot show what a network observer sees, and vice versa.
+  `count: 0` with `measured: true` means observed zero;
+  `count: null` with `measured: false` means not measured. The two are
+  never conflated.
+- **First-class request classes** for `GetLightdInfo`, latest-block, and
+  tree-state requests (`get_lightd_info`, `latest_block`, `tree_state`)
+  instead of burying them in "other" — they show when an app opens and
+  where a wallet starts.
+- **The validator enforces the protocol's own rules**: S3/S4 records
+  without action count, fee, size, memo/recipient settings, or the
+  pre-send note inventory fail; `sdk_version: "unknown"` is rejected;
+  a mistyped CSV `synthetic` value is an error, never silently read as
+  a measured record.
+
+Scenarios:
+- **S4 records the note inventory before the send** (note count, how
+  many notes are >= 0.1 ZEC, largest note), not only the balance. Cited
+  prior work (Zkignal, librustzcash 0.26, test chain): one note of
+  0.2 ZEC gives 2 actions, 0.25 -> 3, 0.35 -> 4, 0.5 -> 5, and four
+  notes of 0.2 give 2 again. The first send splits the balance, so
+  each of the three S4 repetitions starts from a **fresh single note**
+  (`fresh_single_note: true`, validator-enforced).
+- **S3/S4 hold memo presence and recipient count constant** (recorded
+  per run); each extra output adds an action and would hide the effect
+  being measured.
+- **S6 records how the server log was matched to the wallet**
+  (`server_log_match.method`): by txid with a controlled server, or
+  `timing_inference` where the link is a timing guess — labelled as
+  such in the report, never presented as identification.
+
+Hash commitment:
+- **Both hashes are published**: `raw_log_sha256` and
+  `redacted_log_sha256`, posted somewhere with a public date (a commit
+  is enough, recorded as `hash_commit_ref`) **before** analysis. A raw
+  hash alone cannot be checked against the redacted log readers see,
+  and a redaction list alone does not prove nothing else changed; the
+  earlier "verify via the redaction list" wording is corrected in
+  `EVIDENCE.md`.
+
+The synthetic S3 sample now uses realistic magnitudes for a 2-action
+send (fee 2,000 zatoshis, 9,166 bytes) so a wrong record stands out;
+it remains synthetic and claims no measurement.
