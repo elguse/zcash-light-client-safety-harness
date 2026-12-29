@@ -1,0 +1,25 @@
+2026-12-29T15:07:09.089973+00:00 smoke-run start client=zkool_graphql zkool-v6.42.0 coin=1 testnet lwd=https://testnet.zec.rocks:443
+2026-12-29T15:07:10.544543+00:00 currentHeight elapsed=1.45s resp={"data": {"currentHeight": 4800655}}
+2026-12-29T15:07:10.691402+00:00 createAccount birth=4800555 elapsed=0.15s resp={"data": {"createAccount": 1}}
+2026-12-29T15:07:10.695680+00:00 accounts={"data": {"accounts": [{"id": 1, "name": "smoke-throwaway", "aindex": 0, "birth": 4800000, "height": 4800000, "balance": "0"}]}}
+2026-12-29T15:07:10.696670+00:00 address={"http_error": 400, "body": "{\"errors\":[{\"message\":\"Field \\\"addressByAccount\\\" of type \\\"Addresses!\\\" must have a selection of subfields. Did you mean \\\"addressByAccount { ... }\\\"?\",\"locations\":[{\"line\":1,\"column\":3}]}]}"}
+2026-12-29T15:07:17.314094+00:00 synchronizeAccount elapsed=6.62s resp={"data": {"synchronizeAccount": 4800655}}
+2026-12-29T15:07:17.316017+00:00 accounts-after={"data": {"accounts": [{"id": 1, "name": "smoke-throwaway", "aindex": 0, "birth": 4800000, "height": 4800655, "balance": "0"}]}}
+2026-12-29T15:07:18.524308+00:00 currentHeight-after elapsed=1.21s resp={"data": {"currentHeight": 4800655}}
+2026-12-29T15:07:22.141317+00:00 Addresses fields={"data": {"__type": {"fields": [{"name": "ua"}, {"name": "transparent"}, {"name": "sapling"}, {"name": "orchard"}, {"name": "ironwood"}, {"name": "postQuantum"}, {"name": "postQuantumIndex"}, {"name": "diversifierIndex"}]}}}
+2026-12-29T15:07:22.147587+00:00 address ua prefix=utest17qmegdpz... len=182
+2026-12-29T15:07:23.508422+00:00 synchronizeAccount-2 elapsed=1.36s resp={"data": {"synchronizeAccount": 4800655}}
+2026-12-29T15:07:23.509536+00:00 balance={"http_error": 400, "body": "{\"errors\":[{\"message\":\"Field \\\"balanceByAccount\\\" of type \\\"Balance!\\\" must have a selection of subfields. Did you mean \\\"balanceByAccount { ... }\\\"?\",\"locations\":[{\"line\":1,\"column\":3}]}]}"}
+2026-12-29T15:07:23.510307+00:00 notes={"http_error": 400, "body": "{\"errors\":[{\"message\":\"Field \\\"notesByAccount\\\" of type \\\"[Note!]!\\\" must have a selection of subfields. Did you mean \\\"notesByAccount { ... }\\\"?\",\"locations\":[{\"line\":1,\"column\":3}]}]}"}
+2026-12-29T14:49:11.226707Z  WARN zkool_graphql: Server is running WITHOUT authentication because --allow-unauthenticated was set. Everyone has full access.
+2026-12-29T14:49:11.231603Z  INFO zkool_graphql: db_path ./throwaway-testnet.db lwd_url https://testnet.zec.rocks:443 bind_address 127.0.0.1 port 18099 zebra false
+2026-12-29T14:49:14.701525Z  INFO zkool_graphql: Listening on 127.0.0.1:18099
+2026-12-29T14:59:28.607642Z  WARN zkool_graphql: Server is running WITHOUT authentication because --allow-unauthenticated was set. Everyone has full access.
+2026-12-29T14:59:28.612871Z  INFO zkool_graphql: db_path ./throwaway-testnet.db lwd_url https://testnet.zec.rocks:443 bind_address 127.0.0.1 port 18099 zebra false
+2026-12-29T14:59:28.817718Z  INFO zkool_graphql: Listening on 127.0.0.1:18099
+2026-12-29T15:00:06.358068Z ERROR warp::server::run: server connection error: hyper::Error(IncompleteMessage)
+2026-12-29T15:02:12.793147Z ERROR warp::server::run: server connection error: hyper::Error(IncompleteMessage)
+2026-12-29T15:06:53.589807Z  WARN zkool_graphql: Server is running WITHOUT authentication because --allow-unauthenticated was set. Everyone has full access.
+2026-12-29T15:06:53.591781Z  INFO zkool_graphql: db_path ./throwaway-testnet.db lwd_url https://testnet.zec.rocks:443 bind_address 127.0.0.1 port 18099 zebra false
+2026-12-29T15:06:53.724968Z  INFO zkool_graphql: Listening on 127.0.0.1:18099
+2026-12-29T15:06:55.019245Z  INFO rlz::frost::driver: protocol driver: new block 4800655
