@@ -1,0 +1,46 @@
+2026-12-29T15:27Z faucet fauzec claim accepted txid=1ff5f86b74807dd9ef9bad3539b8163c136ffef96c272ce188e9f44c6b80e4e5 amount_zat=100000000 state=confirmed confirmed_height=4789290 (faucet node view lagging ~11412 blocks vs testnet.zec.rocks tip 4800702; not visible to wallet birth 4800000)
+2026-12-29T15:31:31Z faucet valar claim id=a3768ffd777dea6af7c33880b7ea82dc amount=0.125 TAZ status=sent txid=aabfffc2c05f2c60e91366b0f4fe22511ad6c440a3e1aca288c5eb82e4601675 broadcastOk=3/3
+2026-12-29T15:32Z note received account A ironwood pool=3 value=0.12500000 height=4800703
+2026-12-29T15:32:35Z pay start amount=0.01 memo_present=true recipient_count=1
+2026-12-29T15:32:54Z pay broadcast txid=585eea601183ad4417aba4c1e43ef33db36d4674fbf0b218843c8e2cc2104137 elapsed=18.63s
+2026-12-29T15:33:51Z tx confirmed height=4800706 fee=0.00002000 spends=1 outputs=2 (0.01 memo + 0.11498 change)
+2026-12-29T15:33:56Z account B balance ironwood=0.01000000 memo received
+raw tx via lightwalletd GetTransaction: size_bytes=9166 height=4800706 sha256=f57f2119bbbb7a4a12d9cae21a1bb5feb8a1b45f2c9bc9985115b0c09c017964
+{"label": "currentHeight", "elapsed": 1.351, "resp": {"data": {"currentHeight": 4800695}}}
+{"label": "createAccount-send-throwaway-a", "elapsed": 0.001, "resp": {"error": "HTTP Error 400: Bad Request"}}
+{"label": "createAccount-send-throwaway-b", "elapsed": 0.001, "resp": {"error": "HTTP Error 400: Bad Request"}}
+{"label": "accounts", "elapsed": 0.002, "resp": {"data": {"accounts": []}}}
+{"label": "address-1", "elapsed": 0.001, "resp": {"data": null, "errors": [{"message": "account 1 not found", "locations": [{"line": 1, "column": 3}], "path": ["addressByAccount"]}]}}
+{"label": "address-2", "elapsed": 0.001, "resp": {"data": null, "errors": [{"message": "account 2 not found", "locations": [{"line": 1, "column": 3}], "path": ["addressByAccount"]}]}}
+{"label": "currentHeight", "elapsed": 1.217, "resp": {"data": {"currentHeight": 4800695}}}
+{"label": "createAccount-send-throwaway-a", "elapsed": 0.179, "resp": {"data": {"createAccount": 1}}}
+{"label": "createAccount-send-throwaway-b", "elapsed": 0.124, "resp": {"data": {"createAccount": 2}}}
+{"label": "accounts", "elapsed": 0.005, "resp": {"data": {"accounts": [{"id": 1, "name": "send-throwaway-a", "aindex": 0, "birth": 4800000, "height": 4800000, "balance": "0"}, {"id": 2, "name": "send-throwaway-b", "aindex": 0, "birth": 4800000, "height": 4800000, "balance": "0"}]}}}
+{"label": "address-1", "elapsed": 0.006, "resp": {"data": {"addressByAccount": {"ua": "utest1v020zh83...", "sapling": "ztestsapling120q0s...", "ironwood": "utest17xna68eu...", "transparent": "tm..."}}}}
+{"label": "address-2", "elapsed": 0.005, "resp": {"data": {"addressByAccount": {"ua": "utest1fggffu7c...", "sapling": "ztestsapling1td73c...", "ironwood": "utest1kyhdw552...", "transparent": "tm..."}}}}
+{"label": "sync-1", "elapsed": 6.373, "resp": {"data": {"synchronizeAccount": 4800696}}}
+{"label": "sync-2", "elapsed": 4.516, "resp": {"data": {"synchronizeAccount": 4800696}}}
+{"label": "accounts", "elapsed": 0.001, "resp": {"data": {"accounts": [{"id": 1, "name": "send-throwaway-a", "birth": 4800000, "height": 4800696, "balance": "0"}, {"id": 2, "name": "send-throwaway-b", "birth": 4800000, "height": 4800696, "balance": "0"}]}}}
+{"label": "sync-1-after-faucet", "elapsed": 4.881, "resp": {"data": {"synchronizeAccount": 4800702}}}
+{"label": "balance-1", "elapsed": 0.002, "resp": {"data": {"balanceByAccount": {"height": 4800702, "transparent": "0", "sapling": "0", "orchard": "0", "ironwood": "0", "total": "0"}}}}
+{"label": "notes-1", "elapsed": 0.003, "resp": {"data": {"notesByAccount": []}}}
+{"label": "poll-sync1-0", "elapsed": 4.2, "resp": {"data": {"synchronizeAccount": 4800703}}}
+{"label": "poll-balance1-0", "elapsed": 0.001, "resp": {"data": {"balanceByAccount": {"height": 4800703, "transparent": "0", "sapling": "0", "orchard": "0", "ironwood": "0.12500000", "total": "0.12500000"}}}}
+{"label": "notes1", "elapsed": 0.004, "resp": {"data": {"notesByAccount": [{"id": 1, "height": 4800703, "pool": 3, "value": "0.12500000", "scope": 0}]}}}
+{"label": "txs1", "elapsed": 0.002, "resp": {"data": {"transactionsByAccount": [{"id": 1, "txid": "aabfffc2c05f2c60e91366b0f4fe22511ad6c440a3e1aca288c5eb82e4601675", "height": 4800703, "value": "0.12500000", "fee": "0.00002000"}]}}}
+{"label": "prepareSend", "elapsed": 1.878, "resp": {"len": 9635}}
+{"ts": "2026-12-29T15:32:35.091893+00:00", "label": "pre-notes-1", "elapsed": 0.068, "resp": {"data": {"notesByAccount": [{"id": 1, "height": 4800703, "pool": 3, "value": "0.12500000", "scope": 0}]}}}
+{"ts": "2026-12-29T15:32:35.159740+00:00", "label": "pre-balance-1", "elapsed": 0.002, "resp": {"data": {"balanceByAccount": {"height": 4800703, "transparent": "0", "sapling": "0", "orchard": "0", "ironwood": "0.12500000", "total": "0.12500000"}}}}
+{"ts": "2026-12-29T15:32:35.161598+00:00", "label": "pay", "elapsed": 18.628, "resp": {"data": {"pay": "585eea601183ad4417aba4c1e43ef33db36d4674fbf0b218843c8e2cc2104137"}}}
+{"ts": "2026-12-29T15:32:58.641178+00:00", "label": "confirm-sync1-0", "elapsed": 4.123, "resp": {"data": {"synchronizeAccount": 4800705}}}
+{"ts": "2026-12-29T15:33:02.764871+00:00", "label": "confirm-tx1-0", "elapsed": 0.002, "resp": {"data": null, "errors": [{"message": "Unknown txid", "locations": [{"line": 1, "column": 3}], "path": ["transactionById"]}]}}
+{"ts": "2026-12-29T15:33:05.799947+00:00", "label": "confirm-sync1-0", "elapsed": 1.272, "resp": {"data": {"synchronizeAccount": 4800705}}}
+{"ts": "2026-12-29T15:33:07.071916+00:00", "label": "confirm-tx1-0", "elapsed": 0.002, "resp": {"data": null, "errors": [{"message": "Unknown txid", "locations": [{"line": 1, "column": 3}], "path": ["transactionById"]}]}}
+{"ts": "2026-12-29T15:33:47.073806+00:00", "label": "confirm-sync1-1", "elapsed": 4.032, "resp": {"data": {"synchronizeAccount": 4800707}}}
+{"ts": "2026-12-29T15:33:51.106396+00:00", "label": "confirm-tx1-1", "elapsed": 0.016, "resp": {"data": {"transactionById": {"id": 2, "txid": "585eea601183ad4417aba4c1e43ef33db36d4674fbf0b218843c8e2cc2104137", "height": 4800706, "value": "-0.01002000", "fee": "0.00002000", "notes": [{"id": 2, "height": 4800706, "pool": 3, "value": "0.11498000", "scope": 1}], "outputs": [{"id": 1, "pool": 3, "vout": 0, "value": "0.01000000", "memo": "zcash-harness S3 smoke send 2026-12-29"}, {"id": 2, "pool": 3, "vout": 1, "value": "0.11498000", "memo": null}], "spends": [{"id": 1, "height": 4800703, "pool": 3, "value": "0.12500000", "scope": 0}]}}}}
+{"ts": "2026-12-29T15:33:51.122840+00:00", "label": "sync2-after", "elapsed": 5.125, "resp": {"data": {"synchronizeAccount": 4800707}}}
+{"ts": "2026-12-29T15:33:56.247657+00:00", "label": "balance2", "elapsed": 0.002, "resp": {"data": {"balanceByAccount": {"height": 4800707, "transparent": "0", "sapling": "0", "orchard": "0", "ironwood": "0.01000000", "total": "0.01000000"}}}}
+{"ts": "2026-12-29T15:33:56.249620+00:00", "label": "notes2", "elapsed": 0.004, "resp": {"data": {"notesByAccount": [{"id": 3, "height": 4800706, "pool": 3, "value": "0.01000000", "scope": 0, "memo": "zcash-harness S3 smoke send 2026-12-29"}]}}}
+{"ts": "2026-12-29T15:33:56.253964+00:00", "label": "tx2", "elapsed": 0.001, "resp": {"data": {"transactionById": {"id": 3, "txid": "585eea601183ad4417aba4c1e43ef33db36d4674fbf0b218843c8e2cc2104137", "height": 4800706, "value": "0.01000000", "fee": "0.00002000"}}}}
+{"ts": "2026-12-29T15:33:56.255422+00:00", "label": "balance1-after", "elapsed": 0.002, "resp": {"data": {"balanceByAccount": {"height": 4800707, "transparent": "0", "sapling": "0", "orchard": "0", "ironwood": "0.11498000", "total": "0.11498000"}}}}
+{"ts": "2026-12-29T15:33:56.257105+00:00", "label": "notes1-after", "elapsed": 0.004, "resp": {"data": {"notesByAccount": [{"id": 2, "height": 4800706, "pool": 3, "value": "0.11498000", "scope": 1}]}}}

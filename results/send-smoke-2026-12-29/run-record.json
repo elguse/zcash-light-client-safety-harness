@@ -1,0 +1,108 @@
+{
+ "client": "Zkool (zkool_graphql headless)",
+ "client_version": "zkool-v6.42.0 (prebuilt release binary, sha256 305931d46388a53eeeb9bb3387f7a4e572de3921e78536bc0b724945f66ec90d)",
+ "deviations": "Send segment only (pay + confirmation syncs) counted in request_classes; earlier account creation/faucet syncs are in the log but not counted. Egress leaves VM via sandbox proxy; per-class transport recorded as direct because client used no Tor/OHTTP/PIR. Request-class counts are client-operation counts, not RPC/packet-level. Fauzec faucet tx confirmed only in that faucet's lagging node view (height 4789290 vs tip 4800702) and never became visible to the wallet; spendable funds came from Valar faucet 0.125 TAZ.",
+ "hash_commit_ref": "results/send-smoke-2026-12-29/README.md in the commit that adds this directory (public dated timestamp)",
+ "notes": "REAL S3 smoke send, not a matrix measurement repetition. Throwaway testnet accounts A/B (coin=1), birth 4800000. A funded 0.125 TAZ ironwood note (pool 3, height 4800703, faucet tx aabfffc2c05f2c60e91366b0f4fe22511ad6c440a3e1aca288c5eb82e4601675). Pre-send inventory: 1 note, 12500000 zat, notes>=0.1 = 1, fresh single note. Sent 0.01 TAZ with memo to own account B UA, 1 recipient, pay elapsed 18.63s, txid 585eea601183ad4417aba4c1e43ef33db36d4674fbf0b218843c8e2cc2104137, confirmed height 4800706, fee 2000 zat, spends=1 outputs=2 (0.01 memo + 0.11498 change), action_count=2 (max of spends/outputs, ironwood bundle), size_bytes=9166 from raw tx via lightwalletd GetTransaction. B received 0.01 ironwood with memo intact. No mainnet funds, no payment, seed never requested/logged, addresses redacted in log.",
+ "os": "Linux x86_64 (VM)",
+ "raw_log_sha256": "6b217c34ffcfd05eb3b0f488b5b4682db91dfe4f4d2f214e578c0fd0ed05bf28",
+ "redacted_log_sha256": "6dc632b082b4f8cb10a027176c2a0520e09b4935743b1e12c506fc166e203173",
+ "request_classes": [
+  {
+   "class": "broadcast",
+   "count": 1,
+   "duration_s": 18.63,
+   "measured": true,
+   "transport": "direct",
+   "vantage": "client_log"
+  },
+  {
+   "class": "range_sync",
+   "count": 3,
+   "duration_s": 10.42,
+   "measured": true,
+   "transport": "direct",
+   "vantage": "client_log"
+  },
+  {
+   "class": "latest_block",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "subtree_roots",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "get_transaction",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "transparent_query",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "mempool_stream",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "get_lightd_info",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "tree_state",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  },
+  {
+   "class": "other",
+   "count": null,
+   "measured": false,
+   "transport": "unknown",
+   "vantage": "client_log"
+  }
+ ],
+ "run_id": "send-20261229-zkool-testnet-s3-001",
+ "scenario": "S3",
+ "sdk_version": "zkool_graphql GraphQL apiVersion 1.0; underlying librustzcash version not exposed by binary",
+ "send": {
+  "action_count": 2,
+  "balance_case": "small",
+  "fee_zat": 2000,
+  "memo_present": true,
+  "pre_send_notes": {
+   "fresh_single_note": true,
+   "largest_note_zat": 12500000,
+   "note_count": 1,
+   "notes_ge_0_1_zec": 1
+  },
+  "recipient_count": 1,
+  "size_bytes": 9166
+ },
+ "server": "https://testnet.zec.rocks:443 (lightwalletd testnet)",
+ "server_log_match": {
+  "method": "none",
+  "notes": "No server log access and no packet capture; client-side observation only. Raw tx size fetched afterwards via lightwalletd GetTransaction for size_bytes."
+ },
+ "started_at": "2026-12-29T15:32:35Z",
+ "synthetic": false
+}
