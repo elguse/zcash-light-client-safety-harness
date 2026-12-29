@@ -10,8 +10,17 @@ field presence (Zkignal review, forum post #14, 29 Dec 2026):
 - S6 records how the server log was matched to the wallet;
 - sdk_version "unknown" is rejected (versions are pinned or the run
   does not count);
-- CSV `synthetic` must be exactly true/false -- a mistyped value is an
-  error, never silently read as a measured record;
+- `synthetic` must be a real boolean (JSON) or exactly true/false
+  (CSV) -- a mistyped value is an error in either format, never
+  silently read as a measured record;
+- S4 requires largest_note_zat > 0.4 ZEC (40,000,000 zat), so the
+  change-splitting effect the scenario exists to measure can occur;
+- sdk_version "unknown"/"not exposed" (any spelling) is rejected for
+  measured records: a run whose SDK version cannot be pinned counts
+  as a smoke test only, never as a matrix measurement;
+- raw_log_sha256 must differ from redacted_log_sha256 on measured
+  records: the raw log is hashed before redaction, so equal hashes
+  mean there is no raw hash (Zkignal review, forum post #18);
 - both raw and redacted log hashes are committed, with a public dated
   reference posted before analysis.
 Synthetic records are reported as such, never as results.
@@ -26,6 +35,7 @@ REQUIRED = ["run_id", "synthetic", "scenario", "client", "client_version",
             "request_classes", "raw_log_sha256", "redacted_log_sha256",
             "hash_commit_ref"]
 SCENARIOS = {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "CONTROL"}
+TRANSPORTS = {"direct", "tor", "ohttp", "pir", "mixed", "unknown"}
 CLASS_TRANSPORTS = {"direct", "tor", "ohttp", "pir", "unknown"}
 VANTAGES = {"server_log", "packet_capture", "chain", "client_log"}
 CLASSES = {"range_sync", "subtree_roots", "get_transaction",
@@ -50,12 +60,20 @@ def check(rec, where, errors):
             errors.append(f"{where}: missing required field {field}")
     if rec.get("scenario") not in SCENARIOS:
         errors.append(f"{where}: bad scenario {rec.get('scenario')!r}")
-    if rec.get("transport") not in (None, ""):
-        errors.append(f"{where}: run-level transport removed; record "
-                      f"transport per request class")
+    if "transport" in rec and rec["transport"] not in TRANSPORTS:
+        errors.append(f"{where}: bad transport {rec.get('transport')!r}")
+    if not isinstance(rec.get("synthetic"), bool):
+        errors.append(f"{where}: synthetic must be true or false, "
+                      f"got {rec.get('synthetic')!r}")
     sdk = str(rec.get("sdk_version", ""))
-    if sdk.lower() == "unknown":
-        errors.append(f"{where}: sdk_version 'unknown' rejected; pin it")
+    if sdk.strip().lower().replace("_", " ").replace("-", " ") in (
+            "unknown", "not exposed", "not visible", "n/a", "na", "none"):
+        errors.append(f"{where}: sdk_version {sdk!r} rejected; pin the "
+                      f"version or count the run as smoke only")
+    if rec.get("synthetic") is False and rec.get("raw_log_sha256") \
+            and rec.get("raw_log_sha256") == rec.get("redacted_log_sha256"):
+        errors.append(f"{where}: raw and redacted hashes are identical; "
+                      f"hash the raw log before redacting it")
     if rec.get("synthetic") is not True and sdk.upper() == "SYNTHETIC":
         errors.append(f"{where}: measured record with SYNTHETIC sdk_version")
     for field in ("raw_log_sha256", "redacted_log_sha256"):
@@ -109,6 +127,11 @@ def check(rec, where, errors):
                 for field in ("note_count", "notes_ge_0_1_zec"):
                     if not isinstance(notes.get(field), int) or notes[field] < 0:
                         errors.append(f"{where}: pre_send_notes.{field} required")
+            if rec["scenario"] == "S4" and isinstance(notes, dict):
+                largest = notes.get("largest_note_zat")
+                if not isinstance(largest, int) or largest <= 40_000_000:
+                    errors.append(f"{where}: S4 requires largest_note_zat "
+                                  f"> 40000000 (0.4 ZEC), got {largest!r}")
             if rec["scenario"] == "S4" and isinstance(notes, dict) \
                     and notes.get("fresh_single_note") is not True:
                 errors.append(f"{where}: S4 repetition must start from a "
@@ -129,7 +152,7 @@ def main(path):
         if path.endswith(".csv"):
             records = list(csv.DictReader(fh))
             for i, rec in enumerate(records):
-                raw = rec.get("synthetic", "")
+                raw = str(rec.get("synthetic", "")).strip().lower()
                 if raw not in ("true", "false"):
                     errors.append(f"record[{i}] {rec.get('run_id', '?')}: "
                                   f"synthetic must be exactly true/false, "

@@ -31,7 +31,7 @@ Milestone 1 mapping (before the matrix is locked):
   repository. Their numbers and method may be referenced with attribution.
 - Every cited figure carries an explicit provenance label: source, library
   version, and environment. In particular, Zkignal's action counts come from
-  **librustzcash 0.26 on a test chain, not mainnet**, and change-splitting
+  **Zignal build 11, librustzcash 0.26, on a test chain, not mainnet**, and change-splitting
   behaviour may differ between librustzcash versions — so cited action counts
   are a prior expectation to check, never a mainnet fact.
 - Results tables keep two separate columns: **"cited prior work"** (external
@@ -113,7 +113,8 @@ the 72.
 Evidence format:
 - **Transport is recorded per request class**, not per run, so a wallet
   that sends over Tor but syncs directly is never summarised as "mixed".
-  There is no run-level `transport` field; the validator rejects one.
+  The run-level `transport` field is a summary only; the per-class value
+  is authoritative.
 - **Vantage per row**: every request-class row states which observer it
   supports (`server_log`, `packet_capture`, `chain`, `client_log`). A
   server log cannot show what a network observer sees, and vice versa.
@@ -127,13 +128,16 @@ Evidence format:
 - **The validator enforces the protocol's own rules**: S3/S4 records
   without action count, fee, size, memo/recipient settings, or the
   pre-send note inventory fail; `sdk_version: "unknown"` is rejected;
-  a mistyped CSV `synthetic` value is an error, never silently read as
-  a measured record.
+  a mistyped `synthetic` value is an error in CSV **and** JSON, never
+  silently read as a measured record; S4 requires
+  `largest_note_zat` > 0.4 ZEC; `sdk_version` "not exposed" is
+  rejected like "unknown" — such a run is a smoke test, not a matrix
+  measurement (Zkignal, forum post #18).
 
 Scenarios:
 - **S4 records the note inventory before the send** (note count, how
   many notes are >= 0.1 ZEC, largest note), not only the balance. Cited
-  prior work (Zkignal, librustzcash 0.26, test chain): one note of
+  prior work (Zignal build 11, librustzcash 0.26, test chain): one note of
   0.2 ZEC gives 2 actions, 0.25 -> 3, 0.35 -> 4, 0.5 -> 5, and four
   notes of 0.2 give 2 again. The first send splits the balance, so
   each of the three S4 repetitions starts from a **fresh single note**
@@ -147,9 +151,11 @@ Scenarios:
   such in the report, never presented as identification.
 
 Hash commitment:
-- **Both hashes are published**: `raw_log_sha256` and
-  `redacted_log_sha256`, posted somewhere with a public date (a commit
-  is enough, recorded as `hash_commit_ref`) **before** analysis. A raw
+- **Hashes first, alone**: `raw_log_sha256` (hashed before redaction)
+  and `redacted_log_sha256` are pushed in their own commit — before
+  the log, record, or results — recorded as `hash_commit_ref`, so the
+  public date proves precedence. Equal raw/redacted hashes are
+  rejected by the validator. A raw
   hash alone cannot be checked against the redacted log readers see,
   and a redaction list alone does not prove nothing else changed; the
   earlier "verify via the redaction list" wording is corrected in

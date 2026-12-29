@@ -47,7 +47,7 @@ Comparison tables keep two separate columns:
   library version, environment). Example: Zkignal's tx-shape action counts
   (<https://github.com/Zkignal/zignal/tree/main/tools/tx-shape>, cited by
   link only; AGPL-3.0 code is not copied into this MIT repository) come from
-  librustzcash 0.26 on a test chain, not mainnet, and change-splitting may
+  Zignal build 11, librustzcash 0.26, on a test chain, not mainnet, and change-splitting may
   differ between versions.
 - **Harness measurements** — only executed runs from this matrix, each with
   pinned versions and a hash-committed raw log.

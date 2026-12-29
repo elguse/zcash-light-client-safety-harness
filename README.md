@@ -36,7 +36,7 @@ this repository; their numbers and method may be referenced with attribution.
 
 Provenance labels are mandatory wherever prior work is cited (see
 `docs/PROTOCOL.md` and `docs/EVIDENCE.md`): Zkignal's action counts come from
-**librustzcash 0.26 on a test chain, not mainnet**, and change-splitting
+**Zignal build 11, librustzcash 0.26, on a test chain, not mainnet**, and change-splitting
 behaviour may differ between versions. Cited figures live in a separate
 "cited prior work" column and are never merged with this harness's own
 measurements.

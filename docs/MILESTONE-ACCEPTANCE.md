@@ -10,7 +10,7 @@ Budget US$9,000 total, US$0 startup. Unchanged from application #703.
       29 Dec 2026); resulting method changes recorded in `docs/PROTOCOL.md`.
 - [ ] Citation/provenance rules in place: prior work cited by link only
       (AGPL-3.0 code not copied into this MIT repository), provenance labels
-      (e.g. librustzcash 0.26, test chain not mainnet, change-splitting may
+      (e.g. Zignal build 11, librustzcash 0.26, test chain not mainnet, change-splitting may
       differ by version), "cited prior work" kept separate from harness
       measurements.
 - [ ] Harness skeleton + run-record schema + validator public.

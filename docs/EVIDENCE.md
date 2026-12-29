@@ -10,8 +10,18 @@ sha256(raw_log_bytes)      -> raw_log_sha256
 sha256(redacted_log_bytes) -> redacted_log_sha256
 ```
 
-Both hashes are posted somewhere with a public date (a commit is enough)
-before analysis, and that reference is recorded as `hash_commit_ref`.
+Sequencing matters (Zkignal, forum post #18): the hashes are pushed
+**alone, in their own commit, before the log, the run record, or any
+results** — a single commit containing hashes + log + results cannot
+show the hashes came first. That hash-only commit is recorded as
+`hash_commit_ref`; the redacted log and record follow in a later
+commit. The raw log is hashed **before** any redaction: if the two
+hashes are equal, there is no raw hash, and the validator rejects the
+record. (The 29 Dec 2026 smoke/control runs predate this rule — hashes
+and results landed in one commit, and the control run's hashes are
+equal because the address was shortened first. They are labelled
+smoke/control, not measurements, and are not retroactively claimed as
+hash-committed.)
 Publishing only the raw hash would not be checkable: readers only ever
 see the redacted log, and a redaction manifest alone does not prove
 nothing else changed (Zkignal, forum post #14). The redacted hash lets
@@ -39,7 +49,7 @@ and are labelled accordingly:
   and this repository is MIT — link only, numbers/method referenced with
   attribution.
 - Every cited figure states its provenance: source, library version, and
-  environment. Zkignal's action counts are labelled "librustzcash 0.26, test
+  environment. Zkignal's action counts are labelled "Zignal build 11, librustzcash 0.26, test
   chain (not mainnet); change-splitting may differ between versions"
   wherever they appear.
 - Cited prior work and harness measurements appear in separate columns and
@@ -55,3 +65,6 @@ and are labelled accordingly:
 - Synthetic examples are labelled `"synthetic": true` and must never be
   presented as measurements.
 - Corrections after publication are appended, never silently edited.
+- A run whose SDK/library version is not exposed by the client counts
+  as a smoke test only. Matrix measurements require a pinned,
+  visible version; the validator rejects "unknown"/"not exposed".
